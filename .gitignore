@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+
+# GitHub instructions
+.github/instructions/global-preferences.instructions.md

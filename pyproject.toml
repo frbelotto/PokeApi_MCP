@@ -1,7 +1,42 @@
 [project]
 name = "pokeapi-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "Model Context Protocol server for PokeAPI"
 readme = "README.md"
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.13"
+dependencies = [
+	"mcp>=1.20.0",
+	"httpx>=0.28.1",
+	"pydantic>=2.11.0",
+	"pydantic-settings>=2.11.0",
+]
+
+[project.scripts]
+pokeapi-mcp = "pokeapi_mcp.main:main"
+
+[dependency-groups]
+dev = [
+	"ruff>=0.13.0",
+	"mypy>=1.18.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
