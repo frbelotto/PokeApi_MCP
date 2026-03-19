@@ -11,6 +11,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from pokeapi_mcp.config import Settings
+from pokeapi_mcp.errors import NotFoundError, UpstreamServiceError
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,7 @@ class PokeApiClient:
             headers={"User-Agent": settings.user_agent, "Accept": "application/json"},
         )
         self._cache: dict[str, CacheEntry] = {}
+        self._semaphore = asyncio.Semaphore(settings.max_concurrent_upstream_requests)
 
     async def aclose(self) -> None:
         """Close underlying HTTP resources."""
@@ -80,14 +82,26 @@ class PokeApiClient:
 
         for attempt in range(attempts):
             try:
-                response = await self._http.get(endpoint.lstrip("/"), params=query)
+                async with self._semaphore:
+                    response = await self._http.get(endpoint.lstrip("/"), params=query)
                 response.raise_for_status()
                 payload: dict[str, Any] = response.json()
                 self._cache_set(cache_key, payload)
                 return payload
             except httpx.HTTPStatusError as exc:
+                if exc.response.status_code == 404:
+                    raise NotFoundError(
+                        code="pokemon_not_found",
+                        message="Requested Pokémon data was not found.",
+                        details={"endpoint": endpoint},
+                    ) from exc
+
                 if exc.response.status_code < 500:
-                    raise
+                    raise UpstreamServiceError(
+                        code="upstream_rejected_request",
+                        message="PokeAPI rejected the request parameters.",
+                        details={"status_code": exc.response.status_code, "endpoint": endpoint},
+                    ) from exc
 
                 last_error = exc
                 logger.warning("Transient PokeAPI error on attempt %s/%s", attempt + 1, attempts)
@@ -98,8 +112,11 @@ class PokeApiClient:
             if attempt < attempts - 1:
                 await asyncio.sleep(0.2 * (2**attempt))
 
-        assert last_error is not None
-        raise RuntimeError("PokeAPI request failed after retries") from last_error
+        raise UpstreamServiceError(
+            code="upstream_unavailable",
+            message="PokeAPI is temporarily unavailable. Please retry shortly.",
+            details={"endpoint": endpoint, "attempts": attempts},
+        ) from last_error
 
     async def get_pokemon(self, name_or_id: str | int) -> dict[str, Any]:
         """Return a single Pokémon payload by id or name."""
@@ -110,3 +127,13 @@ class PokeApiClient:
         """Return a paginated list of Pokémon resources."""
 
         return await self._request_json("pokemon", query={"limit": limit, "offset": offset})
+
+    async def get_type(self, type_name: str) -> dict[str, Any]:
+        """Return details for one Pokémon type."""
+
+        return await self._request_json(f"type/{type_name}")
+
+    async def get_pokemon_species(self, name_or_id: str | int) -> dict[str, Any]:
+        """Return species metadata for one Pokémon."""
+
+        return await self._request_json(f"pokemon-species/{name_or_id}")

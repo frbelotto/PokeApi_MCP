@@ -19,7 +19,7 @@ def create_server() -> FastMCP:
 
     client = PokeApiClient(settings)
     register_pokemon_tools(mcp, client, settings)
-    register_pokemon_resources(mcp, client)
+    register_pokemon_resources(mcp, client, settings)
     register_pokemon_prompts(mcp)
 
     return mcp

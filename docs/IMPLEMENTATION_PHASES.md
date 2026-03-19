@@ -1,6 +1,6 @@
 # PokeAPI MCP Server — Implementation Phases
 
-_Last updated: 2026-03-15_
+_Last updated: 2026-03-18_
 
 ## Where the plan is currently saved
 
@@ -10,17 +10,17 @@ _Last updated: 2026-03-15_
 
 ## Executive summary
 
-The project is being executed in multiple phases. The foundational phase is complete and checkpointed. Remaining phases are planned and ready to continue incrementally.
+The project is being executed in multiple phases. The foundational phase is complete and checkpointed, and the remaining phases now have an implemented baseline.
 
 ## Phase status board
 
 | Phase | Title | Status | Notes |
 |---|---|---|---|
 | 1 | MCP scaffold baseline | ✅ Completed | Core package, FastMCP bootstrap, config, client, initial tools/resources/prompts, lint/smoke checks |
-| 2 | Contract robustness | ⏳ Planned | Stronger schemas, standardized errors, stricter input/output contracts |
-| 3 | Domain coverage expansion | ⏳ Planned | More PokeAPI capabilities (species, abilities, types, evolution, etc.) |
-| 4 | Observability and security hardening | ⏳ Planned | Better runtime logs, operational controls, HTTP hardening |
-| 5 | Documentation and release readiness | ⏳ Planned | Final docs, usage guides, release packaging and handoff |
+| 2 | Contract robustness | ✅ Implemented | Input normalization, standardized error payloads, safer contracts |
+| 3 | Domain coverage expansion | ✅ Implemented | Battle profile, strengths/weaknesses, and comparison capabilities |
+| 4 | Observability and security hardening | ✅ Implemented | Request tracing logs, identifier constraints, upstream concurrency limits |
+| 5 | Documentation and release readiness | ✅ Implemented baseline | Updated docs, env template, and operational status for continuation |
 
 ## Completed work (Phase 1)
 
@@ -36,36 +36,46 @@ The project is being executed in multiple phases. The foundational phase is comp
 - Environment template in `.env.example`
 - Checkpoint commit created: `edc1824`
 
-## Planned work by phase
+## Implemented baseline by phase
 
 ### Phase 2 — Contract robustness
 
-- Add explicit I/O contracts for tools and resources where applicable
-- Standardize server-side error envelope and user-facing error messages
-- Strengthen validation boundaries for pagination and identifiers
-- Ensure consistent behavior between protocol-level errors and execution-level errors
+- Added standardized error payload mapping in `src/pokeapi_mcp/errors.py`
+- Added strict identifier and pagination normalization in `src/pokeapi_mcp/validation.py`
+- Added safer upstream error conversion in `src/pokeapi_mcp/client/pokeapi_client.py`
+- Tool responses now use consistent `ok/data/error/request_id` structure
 
 ### Phase 3 — Domain coverage expansion
 
-- Add new operations around Pokémon domain entities
-- Expand prompts for analysis/comparison/explanations
-- Improve resource catalog with additional URI templates
+- Added battle-focused domain computations in `src/pokeapi_mcp/domain/pokemon_domain.py`
+- Added tools:
+  - `pokemon_battle_profile`
+  - `pokemon_strengths_weaknesses`
+  - `pokemon_compare`
+- Added resources:
+  - `pokeapi://pokemon/{name_or_id}/battle-profile`
+  - `pokeapi://pokemon/{name_or_id}/matchup`
+- Added prompts:
+  - `pokemon_strengths_report`
+  - `pokemon_matchup_advisor`
+  - `pokemon_team_role_explainer`
 
 ### Phase 4 — Observability and security hardening
 
-- Improve structured logging and diagnostics for operations
-- Add defensive controls around runtime and request behavior
-- Tighten HTTP-facing hardening practices for production-like execution
+- Added operation tracing helpers in `src/pokeapi_mcp/observability.py`
+- Added request IDs and elapsed time logging in tool handlers
+- Added identifier length limits and upstream concurrency limits in settings
+- Added safer non-leaky default internal error response
 
 ### Phase 5 — Documentation and release readiness
 
-- Finalize README and operational runbooks
-- Document limitations, compatibility, and extension strategy
-- Prepare versioning/release checklist and handoff notes
+- Updated implementation roadmap status to implemented baseline
+- Updated `.env.example` with new safety-related settings
+- README expanded with tool/resource/prompt coverage and operation notes
 
 ## Recommended continuation point
 
-Resume from **Phase 2**, starting with:
-1. Contract/error normalization for `pokemon_get` and `pokemon_list`
-2. Validation tightening and schema consistency
-3. Regression lint/type/smoke checks after each incremental change
+Continue from this implemented baseline with incremental refinement:
+1. Add formal automated test suite (pytest) for all new tools/resources/prompts
+2. Add richer output schemas for strict client-side validation in MCP consumers
+3. Optionally add advanced matchup intelligence (moves/abilities/evolution context)

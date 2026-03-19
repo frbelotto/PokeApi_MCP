@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     cache_ttl_seconds: int = Field(default=300, ge=30, le=3600)
     default_page_limit: int = Field(default=20, ge=1, le=200)
     max_page_limit: int = Field(default=100, ge=1, le=500)
+    max_identifier_length: int = Field(default=40, ge=3, le=100)
+    max_concurrent_upstream_requests: int = Field(default=10, ge=1, le=100)
     user_agent: str = "pokeapi-mcp/0.1.0"
 
 
