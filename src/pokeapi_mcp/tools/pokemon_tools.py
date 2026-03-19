@@ -45,18 +45,12 @@ async def _type_relations_for_pokemon(
         type_payload = await client.get_type(str(type_name))
         damage_relations = type_payload.get("damage_relations", {})
         relations[str(type_name)] = {
-            "double_damage_to": [
-                x["name"] for x in damage_relations.get("double_damage_to", [])
-            ],
+            "double_damage_to": [x["name"] for x in damage_relations.get("double_damage_to", [])],
             "double_damage_from": [
                 x["name"] for x in damage_relations.get("double_damage_from", [])
             ],
-            "half_damage_from": [
-                x["name"] for x in damage_relations.get("half_damage_from", [])
-            ],
-            "no_damage_from": [
-                x["name"] for x in damage_relations.get("no_damage_from", [])
-            ],
+            "half_damage_from": [x["name"] for x in damage_relations.get("half_damage_from", [])],
+            "no_damage_from": [x["name"] for x in damage_relations.get("no_damage_from", [])],
         }
 
     return relations
