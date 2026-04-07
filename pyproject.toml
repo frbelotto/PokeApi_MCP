@@ -3,7 +3,7 @@ name = "pokeapi-mcp"
 version = "0.1.0"
 description = "Model Context Protocol server for PokeAPI"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
 	"mcp[cli]>=1.20.0",
 	"httpx>=0.28.1",
@@ -22,13 +22,13 @@ dev = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 warn_return_any = true
 warn_unused_configs = true

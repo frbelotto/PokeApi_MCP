@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     app_name: str = "pokeapi"
     app_version: str = "0.1.0"
     transport: Literal["stdio", "sse", "streamable-http"] = "streamable-http"
+    host: str = "127.0.0.1"
+    port: int = Field(default=8000, ge=1, le=65535)
+    streamable_http_path: str = Field(default="/mcp", min_length=1)
     pokeapi_base_url: str = "https://pokeapi.co/api/v2"
     request_timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
     max_retries: int = Field(default=2, ge=0, le=5)

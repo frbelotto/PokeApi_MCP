@@ -15,7 +15,12 @@ def create_server() -> FastMCP:
     """Create and configure the MCP server instance."""
 
     settings = get_settings()
-    mcp = FastMCP(name=settings.app_name)
+    mcp = FastMCP(
+        name=settings.app_name,
+        host=settings.host,
+        port=settings.port,
+        streamable_http_path=settings.streamable_http_path,
+    )
 
     client = PokeApiClient(settings)
     register_pokemon_tools(mcp, client, settings)

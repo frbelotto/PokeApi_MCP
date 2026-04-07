@@ -73,6 +73,13 @@ The project is being executed in multiple phases. The foundational phase is comp
 - Updated `.env.example` with new safety-related settings
 - README expanded with tool/resource/prompt coverage and operation notes
 
+### Security note — local Inspector without token
+
+For local-only development, MCP Inspector auth token can be disabled with `DANGEROUSLY_OMIT_AUTH=true`.
+
+This mode is intentionally documented as dangerous and should only be used on a trusted machine/network,
+never in shared, remote, or production-like contexts.
+
 ## Recommended continuation point
 
 Continue from this implemented baseline with incremental refinement:

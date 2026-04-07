@@ -65,6 +65,19 @@ Start the server with the configured transport:
 uv run pokeapi-mcp
 ```
 
+For a real HTTP/Streamable HTTP server (outside MCP Inspector), keep transport as
+`streamable-http` and configure host/port/path as needed:
+
+```bash
+POKEAPI_MCP_TRANSPORT=streamable-http \
+POKEAPI_MCP_HOST=127.0.0.1 \
+POKEAPI_MCP_PORT=8000 \
+POKEAPI_MCP_STREAMABLE_HTTP_PATH=/mcp \
+uv run pokeapi-mcp
+```
+
+Expected endpoint: `http://127.0.0.1:8000/mcp`
+
 ### Testing with MCP Inspector
 
 Use the MCP Inspector to interactively test tools, resources, and prompts:
@@ -81,11 +94,40 @@ This will:
 
 The Inspector opens at `http://localhost:6274/?MCP_PROXY_AUTH_TOKEN=...` with a secure token for each session.
 
+### Local connection **without token** (development-only)
+
+> [!WARNING]
+> **EXTREMELY IMPORTANT:** Disabling the Inspector token is risky and must be used **only** in a trusted local environment.
+> Never use this mode on shared networks, remote hosts, CI, or production-like environments.
+
+If you explicitly need to run local development without an Inspector token, start it with:
+
+```bash
+DANGEROUSLY_OMIT_AUTH=true uv run mcp dev src/pokeapi_mcp/dev_server.py:server
+```
+
+Quick execution guide (easiest option):
+
+1. Open a terminal in the project root
+2. Run the one-liner command above exactly as shown
+3. Open `http://localhost:6274`
+
+This one-liner injects `DANGEROUSLY_OMIT_AUTH=true` only for that single execution.
+
+Expected behavior in this mode:
+
+- The Inspector starts at `http://localhost:6274` (no `MCP_PROXY_AUTH_TOKEN` query parameter)
+- Console shows a warning indicating authentication is disabled
+- Intended only for quick local tests on your own machine
+
 ## Environment configuration
 
 Optional environment variables (prefix: `POKEAPI_MCP_`):
 
 - `TRANSPORT` (`streamable-http`, `stdio`, `sse`)
+- `HOST` (default: `127.0.0.1`)
+- `PORT` (default: `8000`)
+- `STREAMABLE_HTTP_PATH` (default: `/mcp`)
 - `POKEAPI_BASE_URL`
 - `REQUEST_TIMEOUT_SECONDS`
 - `MAX_RETRIES`
@@ -95,6 +137,10 @@ Optional environment variables (prefix: `POKEAPI_MCP_`):
 - `MAX_IDENTIFIER_LENGTH`
 - `MAX_CONCURRENT_UPSTREAM_REQUESTS`
 - `USER_AGENT`
+
+Additional Inspector variable (outside `POKEAPI_MCP_` settings):
+
+- `DANGEROUSLY_OMIT_AUTH` — disables MCP Inspector proxy auth token when set to `true` (**development-only and not recommended**)
 
 ## Notes
 
