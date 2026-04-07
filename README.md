@@ -42,15 +42,44 @@ Implemented highlights:
 - `pokemon_matchup_advisor`
 - `pokemon_team_role_explainer`
 
+## Requirements
+
+- **Python**: 3.13 or higher
+- **UV**: Package manager and Python version manager ([install UV](https://docs.astral.sh/uv/getting-started/installation/))
+
 ## Local development
+
+### Setup
 
 Create environment and install dependencies with UV:
 
-- `uv sync`
+```bash
+uv sync
+```
 
-Run the server:
+### Running the server
 
-- `uv run pokeapi-mcp`
+Start the server with the configured transport:
+
+```bash
+uv run pokeapi-mcp
+```
+
+### Testing with MCP Inspector
+
+Use the MCP Inspector to interactively test tools, resources, and prompts:
+
+```bash
+uv run mcp dev src/pokeapi_mcp/dev_server.py:server
+```
+
+This will:
+1. Start the MCP server
+2. Launch the MCP Inspector in your browser
+3. Provide a session token for authentication
+4. Display available tools, resources, and prompts for testing
+
+The Inspector opens at `http://localhost:6274/?MCP_PROXY_AUTH_TOKEN=...` with a secure token for each session.
 
 ## Environment configuration
 
